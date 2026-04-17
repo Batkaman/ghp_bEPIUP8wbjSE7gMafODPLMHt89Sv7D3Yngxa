@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Club</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --primary-text: #111827;
+            --secondary-text: #6b7280;
+            --accent-color: #1e293b;
+            --accent-hover: #334155;
+            --border-color: #e5e7eb;
+            --navbar-bg: #1e293b;
+            --navbar-text: rgba(255, 255, 255, 0.7);
+            --navbar-text-active: #ffffff;
+            --radius-xl: 12px;
+            --radius-md: 6px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --success-color: #22c55e;
+            --error-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: var(--navbar-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--navbar-text-active);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            display: inline-block;
+            color: var(--navbar-text);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.15);
+            font-weight: 600;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: var(--card-bg);
+            min-width: 160px;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            z-index: 100;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .dropdown-content a {
+            color: var(--primary-text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f5f9;
+            color: var(--accent-color);
+        }
+
+        .show {
+            display: block;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-text);
+        }
+
+        .header-section p {
+            color: var(--secondary-text);
+        }
+
+        /* Form Card */
+        .form-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+            color: var(--primary-text);
+        }
+
+        .form-group label .required {
+            color: var(--error-color);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--primary-text);
+            background-color: var(--bg-color);
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Buttons */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.85rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.15s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-color);
+            color: var(--secondary-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+            color: var(--primary-text);
+        }
+
+        /* Feedback Messages */
+        .message {
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .message.error {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .message.visible {
+            display: block;
+        }
+
+        /* Character counter */
+        .char-counter {
+            text-align: right;
+            font-size: 0.78rem;
+            color: var(--secondary-text);
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="HomeAdministrator.html" class="logo">SchoolClubs</a>
+        <div class="nav-links">
+            <a href="HomeAdministrator.html" class="nav-btn">Home</a>
+            <a href="Schedule.html" class="nav-btn">Schedule</a>
+            <a href="Applications.html" class="nav-btn">Applications</a>
+            <div class="dropdown">
+                <a href="javascript:void(0)" onclick="toggleDropdown()" class="nav-btn">Profile</a>
+                <div id="profileDropdown" class="dropdown-content">
+                    <a href="AccountSettings.html">Settings</a>
+                    <a href="Login.html">Log out</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+
+        <div class="header-section">
+            <h1>Create a New Club</h1>
+            <p>Fill in the details below to register a new school club.</p>
+        </div>
+
+        <div class="form-card">
+            <div id="successMsg" class="message success">Club created successfully! Redirecting…</div>
+            <div id="errorMsg" class="message error"></div>
+
+            <form id="createClubForm">
+                <div class="form-group">
+                    <label for="clubName">Club Name <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="clubName" required
+                        maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="clubDescription">Description <span class="required">*</span></label>
+                    <textarea class="form-textarea" id="clubDescription" required
+                        maxlength="500"></textarea>
+                    <div class="char-counter"><span id="descCount">0</span>/500</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="clubCategory">Category <span class="required">*</span></label>
+                        <select class="form-select" id="clubCategory" required>
+                            <option value="" disabled selected></option>
+                            <option value="Academic">Academic</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Community Service">Community Service</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clubDay">Meeting Day <span class="required">*</span></label>
+                        <select class="form-select" id="clubDay" required>
+                            <option value="" disabled selected></option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="clubAdministrator">Club Administrator <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="clubAdministrator"
+                            required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clubMaxSpaces">Spaces <span class="required">*</span></label>
+                        <select class="form-select" id="clubMaxSpaces" required>
+                            <option value="" disabled selected></option>
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="clubMinGrade">Minimum Grade Requirement</label>
+                    <select class="form-select" id="clubMinGrade">
+                        <option value="" selected>None (open to all)</option>
+                        <option value="Sophomore">Sophomore or higher</option>
+                        <option value="Junior">Junior or higher</option>
+                        <option value="Senior">Senior only</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <a href="HomeAdministrator.html" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Create Club</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('createClubForm');
+        const successMsg = document.getElementById('successMsg');
+        const errorMsg = document.getElementById('errorMsg');
+        const descriptionEl = document.getElementById('clubDescription');
+        const descCount = document.getElementById('descCount');
+
+        // Character counter
+        descriptionEl.addEventListener('input', () => {
+            descCount.textContent = descriptionEl.value.length;
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            successMsg.classList.remove('visible');
+            errorMsg.classList.remove('visible');
+
+            const name = document.getElementById('clubName').value.trim();
+            const description = descriptionEl.value.trim();
+            const category = document.getElementById('clubCategory').value;
+            const day = document.getElementById('clubDay').value;
+            const administrator = document.getElementById('clubAdministrator').value.trim();
+            const max_spaces = parseInt(document.getElementById('clubMaxSpaces').value, 10);
+
+            if (!name || !description || !category || !day || !administrator || !max_spaces) {
+                errorMsg.textContent = 'All fields are required.';
+                errorMsg.classList.add('visible');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating…';
+
+            try {
+                const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+                const created_by = loggedInUser ? loggedInUser.id : null;
+
+                const res = await fetch('/api/clubs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, description, category, administrator, day, max_spaces, min_grade: document.getElementById('clubMinGrade').value || null, created_by })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.error || 'Failed to create club.');
+                }
+
+                successMsg.classList.add('visible');
+                form.reset();
+                descCount.textContent = '0';
+
+                setTimeout(() => {
+                    window.location.href = 'HomeAdministrator.html';
+                }, 1500);
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.classList.add('visible');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Club';
+            }
+        });
+
+        // Dropdown toggle
+        function toggleDropdown() {
+            document.getElementById("profileDropdown").classList.toggle("show");
+        }
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.nav-btn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

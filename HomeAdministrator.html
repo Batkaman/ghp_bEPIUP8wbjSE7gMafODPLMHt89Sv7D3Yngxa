@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeAdministrator</title>
+    <style>
+        :root {
+            /* Modern Palette */
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --primary-text: #111827;
+            --secondary-text: #6b7280;
+            --accent-color: #1e293b;
+            --accent-hover: #334155;
+            --border-color: #e5e7eb;
+            --navbar-bg: #1e293b;
+            --navbar-text: rgba(255, 255, 255, 0.7);
+            --navbar-text-active: #ffffff;
+
+            /* Spacing & Radius */
+            --radius-xl: 12px;
+            --radius-md: 6px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: var(--navbar-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--navbar-text-active);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            display: inline-block;
+            color: var(--navbar-text);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.15);
+            font-weight: 600;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-text);
+        }
+
+        .header-section p {
+            color: var(--secondary-text);
+        }
+
+        /* Search & Filter */
+        .search-container {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            /* space for icon */
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-text);
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Filter Row */
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 0.5rem 0;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 0.4rem 0.6rem 0.4rem 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .filter-group:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 2px 8px rgba(30, 41, 59, 0.08);
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .filter-group .filter-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--secondary-text);
+            flex-shrink: 0;
+            transition: color 0.2s;
+        }
+
+        .filter-group:hover .filter-icon {
+            color: var(--accent-color);
+        }
+
+        .filter-row label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            transition: color 0.2s;
+        }
+
+        .filter-group:hover label {
+            color: var(--accent-color);
+        }
+
+        .filter-select {
+            padding: 0.4rem 2rem 0.4rem 0.6rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--primary-text);
+            background-color: transparent;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 12px;
+            min-width: 90px;
+        }
+
+        .filter-select:hover {
+            background-color: rgba(30, 41, 59, 0.04);
+        }
+
+        .filter-select:focus {
+            background-color: rgba(30, 41, 59, 0.06);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231e293b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+
+        .filter-select option {
+            padding: 0.5rem;
+            background-color: var(--card-bg);
+            color: var(--primary-text);
+            font-weight: 400;
+        }
+
+        /* Filter Buttons */
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.15rem;
+            border: 1.5px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--secondary-text);
+            background-color: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: #eff6ff;
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .filter-btn.active:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* Grid */
+        .clubs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .club-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .club-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-color);
+        }
+
+        .club-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .club-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .club-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-color);
+            font-weight: 600;
+            background-color: #eff6ff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .club-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--secondary-text);
+        }
+
+        .club-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .club-meta svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .club-description {
+            color: var(--secondary-text);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .spaces-bar-container {
+            margin-bottom: 1rem;
+        }
+
+        .spaces-label {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+            margin-bottom: 0.3rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .spaces-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .spaces-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .spaces-bar-fill.green {
+            background-color: #22c55e;
+        }
+
+        .spaces-bar-fill.yellow {
+            background-color: #eab308;
+        }
+
+        .spaces-bar-fill.red {
+            background-color: #ef4444;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .edit-btn, .delete-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.15s;
+            font-size: 0.9rem;
+        }
+
+        .edit-btn {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .delete-btn {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* Edit Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            width: 90%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.25s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            margin: 0 0 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .modal .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .modal .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .modal .form-input,
+        .modal .form-select,
+        .modal .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--primary-text);
+            background-color: var(--bg-color);
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .modal .form-input:focus,
+        .modal .form-select:focus,
+        .modal .form-textarea:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .modal .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .modal-actions .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .modal-actions .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .modal-actions .btn-cancel {
+            background-color: var(--bg-color);
+            color: var(--secondary-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-actions .btn-cancel:hover {
+            background-color: #e5e7eb;
+        }
+
+        .modal .message {
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .modal .message.error { background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .modal .message.visible { display: block; }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--secondary-text);
+            grid-column: 1 / -1;
+        }
+
+        .no-results svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.4;
+        }
+
+        /* Create Club Button */
+        .header-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .create-club-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .create-club-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .create-club-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: var(--card-bg);
+            min-width: 160px;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            z-index: 100;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .dropdown-content a {
+            color: var(--primary-text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f5f9;
+            color: var(--accent-color);
+        }
+
+        .show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="HomeAdministrator.html" class="logo">SchoolClubs</a>
+        <div class="nav-links">
+            <a href="HomeAdministrator.html" class="nav-btn active">Home</a>
+            <a href="Schedule.html" class="nav-btn">Schedule</a>
+            <a href="Applications.html" class="nav-btn">Applications</a>
+            <div class="dropdown">
+                <a href="javascript:void(0)" onclick="toggleDropdown()" class="nav-btn">Profile</a>
+                <div id="profileDropdown" class="dropdown-content">
+                    <a href="AccountSettings.html">Settings</a>
+                    <a href="Login.html">Log out</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+
+        <div class="header-section">
+            <h1>Club Administration</h1>
+            <p>Manage school clubs and review applications.</p>
+            <div class="header-actions">
+                <a href="CreateClub.html" class="create-club-btn">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Create Club
+                </a>
+            </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="search-container">
+            <div class="search-bar">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" class="search-input" id="searchInput"
+                    placeholder="Search for clubs (e.g. Robotics, Chess, Drama)...">
+            </div>
+
+            <div class="filter-buttons" id="categoryFilter">
+                <button class="filter-btn active" data-category="All">All</button>
+                <button class="filter-btn" data-category="Academic">Academic</button>
+                <button class="filter-btn" data-category="Sports">Sports</button>
+                <button class="filter-btn" data-category="Arts">Arts</button>
+                <button class="filter-btn" data-category="Technology">Technology</button>
+                <button class="filter-btn" data-category="Community Service">Community Service</button>
+            </div>
+
+            <div class="filter-row">
+                <div class="filter-group">
+                    <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <label for="administratorFilter">Admin</label>
+                    <select class="filter-select" id="administratorFilter">
+                        <option value="All">All</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <label for="dayFilter">Day</label>
+                    <select class="filter-select" id="dayFilter">
+                        <option value="All">All</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <label for="spacesFilter">Spaces</label>
+                    <select class="filter-select" id="spacesFilter">
+                        <option value="All">All</option>
+                        <option value="true">Available</option>
+                        <option value="full">Full</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="clubs-grid" id="clubsGrid"></div>
+    </div>
+
+    <!-- Edit Club Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <h2>Edit Club</h2>
+            <div id="editError" class="message error"></div>
+            <form id="editClubForm">
+                <input type="hidden" id="editClubId">
+                <div class="form-group">
+                    <label for="editName">Club Name</label>
+                    <input type="text" class="form-input" id="editName" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <textarea class="form-textarea" id="editDescription" required maxlength="500"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editCategory">Category</label>
+                        <select class="form-select" id="editCategory" required>
+                            <option value="Academic">Academic</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Community Service">Community Service</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDay">Meeting Day</label>
+                        <select class="form-select" id="editDay" required>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editAdministrator">Administrator</label>
+                        <input type="text" class="form-input" id="editAdministrator" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="editMaxSpaces">Max Spaces</label>
+                        <input type="number" class="form-input" id="editMaxSpaces" required min="1" max="200">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeEditModal()">Cancel</button>
+                    <a href="#" class="btn btn-primary" id="viewDetailsBtn" style="text-decoration:none; text-align:center; line-height:1.5;">View Details</a>
+                    <button type="submit" class="btn btn-primary" id="editSubmitBtn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allClubs = [];
+        let activeCategory = 'All';
+        const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+
+        const clubsGrid = document.getElementById('clubsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const categoryBtns = document.querySelectorAll('#categoryFilter .filter-btn');
+        const adminFilter = document.getElementById('administratorFilter');
+        const dayFilter = document.getElementById('dayFilter');
+        const spacesFilter = document.getElementById('spacesFilter');
+
+        async function loadClubs() {
+            try {
+                const res = await fetch('/api/clubs');
+                allClubs = await res.json();
+                populateAdminDropdown();
+                renderClubs();
+            } catch (err) {
+                clubsGrid.innerHTML = '<div class="no-results"><p>Failed to load clubs.</p></div>';
+            }
+        }
+
+        function populateAdminDropdown() {
+            const admins = [...new Set(allClubs.map(c => c.administrator))].sort();
+            adminFilter.innerHTML = '<option value="All">All</option>';
+            admins.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a;
+                opt.textContent = a;
+                adminFilter.appendChild(opt);
+            });
+        }
+
+        function renderClubs() {
+            const search = searchInput.value.toLowerCase().trim();
+            const admin = adminFilter.value;
+            const day = dayFilter.value;
+            const spaces = spacesFilter.value;
+
+            const filtered = allClubs.filter(c => {
+                if (activeCategory !== 'All' && c.category !== activeCategory) return false;
+                if (admin !== 'All' && c.administrator !== admin) return false;
+                if (day !== 'All' && c.day !== day) return false;
+                if (spaces === 'true' && c.used_spaces >= c.max_spaces) return false;
+                if (spaces === 'full' && c.used_spaces < c.max_spaces) return false;
+                if (search && !c.name.toLowerCase().includes(search) && !c.description.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                clubsGrid.innerHTML = `
+                    <div class="no-results">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p>No clubs match your filters. Try adjusting your search.</p>
+                    </div>`;
+                return;
+            }
+
+            clubsGrid.innerHTML = filtered.map(club => {
+                const freeSpaces = club.max_spaces - club.used_spaces;
+                const pct = (club.used_spaces / club.max_spaces) * 100;
+                const barColor = pct >= 100 ? 'red' : pct >= 70 ? 'yellow' : 'green';
+                const isFull = freeSpaces <= 0;
+
+                return `
+                <div class="club-card">
+                    <div class="club-header">
+                        <h3 class="club-title">${club.name}</h3>
+                        <span class="club-category">${club.category}</span>
+                    </div>
+                    <div class="club-meta">
+                        <span>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            ${club.administrator}
+                        </span>
+                        <span>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            ${club.day}
+                        </span>
+                    </div>
+                    <p class="club-description">${club.description}</p>
+                    <div class="spaces-bar-container">
+                        <div class="spaces-label">
+                            <span>${club.used_spaces}/${club.max_spaces} spots taken</span>
+                            <span>${isFull ? 'Full' : freeSpaces + ' left'}</span>
+                        </div>
+                        <div class="spaces-bar">
+                            <div class="spaces-bar-fill ${barColor}" style="width:${Math.min(pct, 100)}%"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        ${club.created_by === loggedInUser.id ? `
+                        <button class="edit-btn" onclick="openEditModal(${club.id})">Edit</button>
+                        <button class="delete-btn" onclick="deleteClub(${club.id}, '${club.name.replace(/'/g, "\\'")}')">Delete</button>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeCategory = btn.dataset.category;
+                renderClubs();
+            });
+        });
+
+        searchInput.addEventListener('input', renderClubs);
+        adminFilter.addEventListener('change', renderClubs);
+        dayFilter.addEventListener('change', renderClubs);
+        spacesFilter.addEventListener('change', renderClubs);
+
+        function toggleDropdown() {
+            document.getElementById("profileDropdown").classList.toggle("show");
+        }
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.nav-btn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        // ── Edit Modal ──
+        function openEditModal(clubId) {
+            const club = allClubs.find(c => c.id === clubId);
+            if (!club) return;
+
+            document.getElementById('editClubId').value = club.id;
+            document.getElementById('editName').value = club.name;
+            document.getElementById('editDescription').value = club.description;
+            document.getElementById('editCategory').value = club.category;
+            document.getElementById('editDay').value = club.day;
+            document.getElementById('editAdministrator').value = club.administrator;
+            document.getElementById('editMaxSpaces').value = club.max_spaces;
+            document.getElementById('editError').classList.remove('visible');
+
+            document.getElementById('viewDetailsBtn').href = `ClubDetails.html?id=${club.id}`;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+
+        document.getElementById('editClubForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const editError = document.getElementById('editError');
+            editError.classList.remove('visible');
+
+            const clubId = document.getElementById('editClubId').value;
+            const payload = {
+                name: document.getElementById('editName').value.trim(),
+                description: document.getElementById('editDescription').value.trim(),
+                category: document.getElementById('editCategory').value,
+                day: document.getElementById('editDay').value,
+                administrator: document.getElementById('editAdministrator').value.trim(),
+                max_spaces: parseInt(document.getElementById('editMaxSpaces').value, 10)
+            };
+
+            const btn = document.getElementById('editSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+
+            try {
+                const res = await fetch(`/api/clubs/${clubId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...payload, user_id: loggedInUser.id, user_role: loggedInUser.role })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to update club.');
+
+                closeEditModal();
+                loadClubs();
+            } catch (err) {
+                editError.textContent = err.message;
+                editError.classList.add('visible');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Changes';
+            }
+        });
+
+        // ── Delete Club ──
+        async function deleteClub(clubId, clubName) {
+            if (!confirm(`Are you sure you want to delete "${clubName}"? This will also remove all related applications. This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/clubs/${clubId}?user_id=${loggedInUser.id}&user_role=${encodeURIComponent(loggedInUser.role)}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to delete club.');
+
+                loadClubs();
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        loadClubs();
+    </script>
+</body>
+
+</html>

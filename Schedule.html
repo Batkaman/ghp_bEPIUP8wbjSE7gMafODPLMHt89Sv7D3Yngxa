@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Schedule - School Clubs</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --primary-text: #111827;
+            --secondary-text: #6b7280;
+            --accent-color: #1e293b;
+            --accent-hover: #334155;
+            --border-color: #e5e7eb;
+            --navbar-bg: #1e293b;
+            --navbar-text: rgba(255, 255, 255, 0.7);
+            --navbar-text-active: #ffffff;
+            --radius-xl: 12px;
+            --radius-md: 6px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: var(--navbar-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--navbar-text-active);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            display: inline-block;
+            color: var(--navbar-text);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.15);
+            font-weight: 600;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-text);
+        }
+
+        .header-section p {
+            color: var(--secondary-text);
+        }
+
+        /* Calendar Grid */
+        .calendar-container {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            min-height: 500px;
+        }
+
+        .day-column {
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .day-column:last-child {
+            border-right: none;
+        }
+
+        .day-header {
+            padding: 1rem;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            letter-spacing: 0.03em;
+            position: relative;
+        }
+
+        .day-header.today {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+        }
+
+        .day-header .day-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 400;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        .day-body {
+            flex: 1;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            min-height: 400px;
+            background-color: #fafbfc;
+        }
+
+        /* Club event card */
+        .club-event {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1rem;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: default;
+            animation: slideIn 0.35s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-8px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .club-event:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .club-event.category-academic { border-left-color: #8b5cf6; }
+        .club-event.category-sports { border-left-color: #ef4444; }
+        .club-event.category-arts { border-left-color: #f59e0b; }
+        .club-event.category-technology { border-left-color: #06b6d4; }
+        .club-event.category-community-service { border-left-color: #22c55e; }
+
+        .club-event-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+            color: var(--primary-text);
+        }
+
+        .club-event-detail {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-top: 0.2rem;
+        }
+
+        .club-event-detail svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .category-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            margin-top: 0.4rem;
+        }
+
+        .category-badge.academic { background-color: #ede9fe; color: #7c3aed; }
+        .category-badge.sports { background-color: #fee2e2; color: #dc2626; }
+        .category-badge.arts { background-color: #fef3c7; color: #d97706; }
+        .category-badge.technology { background-color: #cffafe; color: #0891b2; }
+        .category-badge.community-service { background-color: #dcfce7; color: #16a34a; }
+
+        /* Empty day */
+        .empty-day {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            color: #d1d5db;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 2rem 0.5rem;
+        }
+
+        .empty-day svg {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 0.5rem;
+            opacity: 0.4;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background-color: #f8fafc;
+            border-top: 1px solid var(--border-color);
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-dot.academic { background-color: #8b5cf6; }
+        .legend-dot.sports { background-color: #ef4444; }
+        .legend-dot.arts { background-color: #f59e0b; }
+        .legend-dot.technology { background-color: #06b6d4; }
+        .legend-dot.community-service { background-color: #22c55e; }
+
+        /* Summary stats */
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 1.25rem 1.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            min-width: 140px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+            margin-top: 0.3rem;
+            font-weight: 500;
+        }
+
+        /* No clubs message */
+        .no-clubs {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--secondary-text);
+        }
+
+        .no-clubs svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .no-clubs h2 {
+            color: var(--primary-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .no-clubs a {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .no-clubs a:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--secondary-text);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: var(--card-bg);
+            min-width: 160px;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            z-index: 100;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .dropdown-content a {
+            color: var(--primary-text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f5f9;
+            color: var(--accent-color);
+        }
+
+        .show {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .day-column {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .day-column:last-child {
+                border-bottom: none;
+            }
+
+            .day-body {
+                min-height: auto;
+                padding: 0.5rem;
+            }
+
+            .stats-row {
+                gap: 0.5rem;
+            }
+
+            .stat-card {
+                min-width: 100px;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="#" class="logo" id="homeLink">SchoolClubs</a>
+        <div class="nav-links" id="navLinks">
+            <a href="#" class="nav-btn" id="navHome">Home</a>
+            <a href="Schedule.html" class="nav-btn active">Schedule</a>
+            <a href="MyApplications.html" class="nav-btn">My Applications</a>
+            <div class="dropdown">
+                <a href="javascript:void(0)" onclick="toggleDropdown()" class="nav-btn">Profile</a>
+                <div id="profileDropdown" class="dropdown-content">
+                    <a href="AccountSettings.html">Settings</a>
+                    <a href="Login.html">Log out</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+
+        <div class="header-section">
+            <h1>My Schedule</h1>
+            <p>Your weekly club activities at a glance.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row" id="statsRow" style="display:none;">
+            <div class="stat-card">
+                <div class="stat-number" id="totalClubs">0</div>
+                <div class="stat-label">Clubs Joined</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeDays">0</div>
+                <div class="stat-label">Active Days</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="freeDays">0</div>
+                <div class="stat-label">Free Days</div>
+            </div>
+        </div>
+
+        <!-- Calendar or loading -->
+        <div id="calendarArea">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading your schedule...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        const todayIndex = new Date().getDay(); // 0=Sun, 1=Mon...
+        const todayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][todayIndex];
+
+        // Determine the correct home page based on user role
+        function getHomePage() {
+            const userData = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+            if (userData.role === 'Admin') return 'HomeAdmin.html';
+            if (userData.role === 'Club Administrator') return 'HomeAdministrator.html';
+            return 'Home.html';
+        }
+
+        // Set correct home links
+        const homePage = getHomePage();
+        document.getElementById('homeLink').href = homePage;
+        document.getElementById('navHome').href = homePage;
+
+        // Also update nav links based on role
+        const userData = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+        if (userData.role === 'Club Administrator') {
+            const navLinksEl = document.getElementById('navLinks');
+            // Replace "My Applications" with "Applications" for club admins
+            const appLink = navLinksEl.querySelector('a[href="MyApplications.html"]');
+            if (appLink) {
+                appLink.href = 'Applications.html';
+                appLink.textContent = 'Applications';
+            }
+        } else if (userData.role === 'Admin') {
+            const navLinksEl = document.getElementById('navLinks');
+            const appLink = navLinksEl.querySelector('a[href="MyApplications.html"]');
+            if (appLink) {
+                appLink.href = 'ManageAccounts.html';
+                appLink.textContent = 'Manage Accounts';
+            }
+        }
+
+        function categoryClass(cat) {
+            return (cat || '').toLowerCase().replace(/\s+/g, '-');
+        }
+
+        async function loadSchedule() {
+            const user = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+            if (!user.id) {
+                document.getElementById('calendarArea').innerHTML = `
+                    <div class="no-clubs">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <h2>Not Logged In</h2>
+                        <p>Please log in to view your schedule.</p>
+                        <a href="Login.html">Log In</a>
+                    </div>`;
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/memberships/user/' + user.id);
+                const memberships = await res.json();
+
+                if (memberships.length === 0) {
+                    document.getElementById('calendarArea').innerHTML = `
+                        <div class="no-clubs">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <h2>No Clubs Yet</h2>
+                            <p>You haven't joined any clubs. Browse and apply to get started!</p>
+                            <a href="${homePage}">Browse Clubs</a>
+                        </div>`;
+                    return;
+                }
+
+                // Group by day
+                const byDay = {};
+                days.forEach(d => byDay[d] = []);
+                memberships.forEach(m => {
+                    if (byDay[m.day]) {
+                        byDay[m.day].push(m);
+                    }
+                });
+
+                // Stats
+                const activeDaysCount = days.filter(d => byDay[d].length > 0).length;
+                document.getElementById('totalClubs').textContent = memberships.length;
+                document.getElementById('activeDays').textContent = activeDaysCount;
+                document.getElementById('freeDays').textContent = 5 - activeDaysCount;
+                document.getElementById('statsRow').style.display = 'flex';
+
+                // Build calendar
+                let html = '<div class="calendar-container"><div class="calendar-grid">';
+
+                days.forEach(day => {
+                    const isToday = day === todayName;
+                    html += `<div class="day-column">`;
+                    html += `<div class="day-header ${isToday ? 'today' : ''}">
+                                ${day}
+                                ${isToday ? '<span class="day-label">Today</span>' : ''}
+                             </div>`;
+                    html += `<div class="day-body">`;
+
+                    if (byDay[day].length === 0) {
+                        html += `<div class="empty-day">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                                    <span>No clubs</span>
+                                 </div>`;
+                    } else {
+                        byDay[day].forEach(club => {
+                            const catClass = categoryClass(club.category);
+                            html += `
+                            <div class="club-event category-${catClass}">
+                                <div class="club-event-name">${club.club_name}</div>
+                                <div class="club-event-detail">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                    ${club.administrator}
+                                </div>
+                                <span class="category-badge ${catClass}">${club.category}</span>
+                            </div>`;
+                        });
+                    }
+
+                    html += `</div></div>`;
+                });
+
+                html += '</div>';
+
+                // Legend
+                html += `<div class="legend">
+                    <div class="legend-item"><span class="legend-dot academic"></span> Academic</div>
+                    <div class="legend-item"><span class="legend-dot sports"></span> Sports</div>
+                    <div class="legend-item"><span class="legend-dot arts"></span> Arts</div>
+                    <div class="legend-item"><span class="legend-dot technology"></span> Technology</div>
+                    <div class="legend-item"><span class="legend-dot community-service"></span> Community Service</div>
+                </div>`;
+
+                html += '</div>';
+                document.getElementById('calendarArea').innerHTML = html;
+
+            } catch (err) {
+                document.getElementById('calendarArea').innerHTML = `
+                    <div class="no-clubs">
+                        <h2>Error Loading Schedule</h2>
+                        <p>Could not load your club schedule. Please try again later.</p>
+                        <a href="${homePage}">Go Home</a>
+                    </div>`;
+            }
+        }
+
+        // Profile dropdown
+        function toggleDropdown() {
+            document.getElementById("profileDropdown").classList.toggle("show");
+        }
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.nav-btn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        // Init
+        loadSchedule();
+    </script>
+</body>
+
+</html>

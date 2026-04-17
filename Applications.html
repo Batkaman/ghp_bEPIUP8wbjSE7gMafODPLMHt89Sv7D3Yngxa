@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Applications - School Clubs</title>
+    <style>
+        :root {
+            /* Modern Palette */
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --primary-text: #111827;
+            --secondary-text: #6b7280;
+            --accent-color: #1e293b;
+            --accent-hover: #334155;
+            --border-color: #e5e7eb;
+            --success-color: #059669;
+            --danger-color: #dc2626;
+            --navbar-bg: #1e293b;
+            --navbar-text: rgba(255, 255, 255, 0.7);
+            --navbar-text-active: #ffffff;
+
+            /* Spacing & Radius */
+            --radius-xl: 12px;
+            --radius-md: 6px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: var(--navbar-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--navbar-text-active);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            display: inline-block;
+            color: var(--navbar-text);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            color: var(--navbar-text-active);
+            background-color: rgba(255, 255, 255, 0.15);
+            font-weight: 600;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-text);
+        }
+
+        /* Grid */
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .app-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.3s ease;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .student-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .club-target {
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            background-color: #eff6ff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .app-details {
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .detail-row {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--secondary-text);
+            margin-right: 0.5rem;
+        }
+
+        .reason-text {
+            background-color: var(--bg-color);
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            font-style: italic;
+            color: var(--secondary-text);
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            color: white;
+        }
+
+        .btn-approve {
+            background-color: var(--success-color);
+        }
+
+        .btn-decline {
+            background-color: var(--danger-color);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: var(--card-bg);
+            min-width: 160px;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            z-index: 100;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .dropdown-content a {
+            color: var(--primary-text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f5f9;
+            color: var(--accent-color);
+        }
+
+        .show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="HomeAdministrator.html" class="logo">SchoolClubs</a>
+        <div class="nav-links">
+            <a href="HomeAdministrator.html" class="nav-btn">Home</a>
+            <a href="Schedule.html" class="nav-btn">Schedule</a>
+            <a href="Applications.html" class="nav-btn active">Applications</a>
+            <div class="dropdown">
+                <a href="javascript:void(0)" onclick="toggleDropdown()" class="nav-btn">Profile</a>
+                <div id="profileDropdown" class="dropdown-content">
+                    <a href="AccountSettings.html">Settings</a>
+                    <a href="Login.html">Log out</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <div class="header-section">
+            <h1>Pending Applications</h1>
+            <p style="color: var(--secondary-text);">Review and manage student requests to join clubs.</p>
+        </div>
+
+        <div class="applications-grid" id="applicationsGrid">
+            <p style="text-align:center; grid-column: 1/-1; color: var(--secondary-text);">Loading applications...</p>
+        </div>
+    </div>
+
+    <script>
+        const grid = document.getElementById('applicationsGrid');
+
+        // Fetch and render pending applications
+        async function loadApplications() {
+            try {
+                const res = await fetch('/api/applications');
+                const applications = await res.json();
+
+                if (applications.length === 0) {
+                    grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: var(--secondary-text);">No pending applications.</p>';
+                    return;
+                }
+
+                grid.innerHTML = applications.map(app => `
+                    <div class="app-card" id="app-${app.id}">
+                        <div class="app-header">
+                            <h3 class="student-name">${app.full_name}</h3>
+                            <span class="club-target">${app.club_name}</span>
+                        </div>
+                        <div class="app-details">
+                            <div class="detail-row"><span class="detail-label">Grade:</span>${app.grade}</div>
+                            <div class="detail-row"><span class="detail-label">ID:</span>${app.student_id}</div>
+                            <div class="detail-row"><span class="detail-label">Email:</span>${app.email}</div>
+                            <div class="reason-text">"${app.reason}"</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-approve" onclick="processApplication(${app.id}, 'Approved')">Approve</button>
+                            <button class="btn btn-decline" onclick="processApplication(${app.id}, 'Declined')">Decline</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: #dc2626;">Failed to load applications.</p>';
+                console.error('Load applications error:', err);
+            }
+        }
+
+        async function processApplication(id, status) {
+            if (!confirm(`Are you sure you want to mark this application as ${status}?`)) return;
+
+            try {
+                const res = await fetch(`/api/applications/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+
+                if (res.ok) {
+                    const card = document.getElementById(`app-${id}`);
+                    card.style.opacity = '0';
+                    setTimeout(() => {
+                        card.remove();
+                        // Check if grid is empty
+                        const visibleCards = grid.querySelectorAll('.app-card');
+                        if (visibleCards.length === 0) {
+                            grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: var(--secondary-text);">No pending applications.</p>';
+                        }
+                    }, 300);
+                } else {
+                    const data = await res.json();
+                    alert(data.error || 'Failed to update application.');
+                }
+            } catch (err) {
+                alert('Network error. Please try again.');
+                console.error('Process application error:', err);
+            }
+        }
+
+        function toggleDropdown() {
+            document.getElementById("profileDropdown").classList.toggle("show");
+        }
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.nav-btn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        // Load applications on page load
+        loadApplications();
+    </script>
+
+</body>
+
+</html>

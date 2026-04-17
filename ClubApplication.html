@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Club Application</title>
+    <style>
+        :root {
+            --primary-color: #1e293b;
+            --secondary-color: #f1f5f9;
+            --text-color: #333;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            padding-top: 80px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            /* Ensures padding doesn't affect width */
+            font-size: 1rem;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #334155;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #successMessage {
+            text-align: center;
+            color: green;
+            margin-top: 1rem;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #1e293b;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="logo">SchoolClubs</a>
+        <a href="#" id="backBtn" class="back-btn">Back</a>
+    </nav>
+
+    <div class="container">
+        <h1>Club Application</h1>
+        <div id="errorMessage" class="hidden"
+            style="color: #dc2626; background: #fef2f2; border: 1px solid #fee2e2; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; text-align: center;">
+        </div>
+        <form id="applicationForm">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" required placeholder="Jane Doe" readonly
+                    style="background-color: #f3f4f6;">
+            </div>
+
+            <div class="form-group">
+                <label for="studentId">Student ID</label>
+                <input type="text" id="studentId" name="studentId" required placeholder="12345678" readonly
+                    style="background-color: #f3f4f6;">
+            </div>
+
+            <div class="form-group">
+                <label for="email">School Email</label>
+                <input type="email" id="email" name="email" required placeholder="jane.doe@school.edu" readonly
+                    style="background-color: #f3f4f6;">
+            </div>
+
+            <div class="form-group">
+                <label for="clubName">Club</label>
+                <select id="clubName" name="clubName" required>
+                    <option value="" disabled selected>Loading clubs...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="grade">Grade Level</label>
+                <input type="text" id="grade" name="grade" required readonly
+                    style="background-color: #f3f4f6;">
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Why do you want to join?</label>
+                <textarea id="reason" name="reason" required placeholder="Tell us about your interest..."></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">Submit Application</button>
+        </form>
+        <div id="successMessage" class="hidden">
+            <h3>Application Submitted!</h3>
+            <p>Thanks for applying. We will contact you shortly.</p>
+            <button onclick="window.location.href='MyApplications.html'" style="margin-top: 1rem;">View My
+                Applications</button>
+        </div>
+    </div>
+
+    <script>
+        // Pre-fill user data from localStorage
+        const user = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+        if (!user.id) {
+            alert('You must be logged in to apply.');
+            window.location.href = 'Login.html';
+        }
+        if (user.full_name) document.getElementById('fullName').value = user.full_name;
+        if (user.student_id) document.getElementById('studentId').value = user.student_id;
+        if (user.email) document.getElementById('email').value = user.email;
+        if (user.grade) document.getElementById('grade').value = user.grade;
+
+        // Set back button to correct home page based on role
+        const backBtn = document.getElementById('backBtn');
+        if (user.role === 'Admin') {
+            backBtn.href = 'HomeAdmin.html';
+        } else if (user.role === 'Club Administrator') {
+            backBtn.href = 'HomeAdministrator.html';
+        } else {
+            backBtn.href = 'Home.html';
+        }
+
+        // Grade hierarchy for comparison
+        const gradeOrder = { 'Freshman': 0, 'Sophomore': 1, 'Junior': 2, 'Senior': 3 };
+        let clubsData = [];
+
+        // Load clubs from API and populate dropdown
+        (async function loadClubs() {
+            try {
+                const res = await fetch('/api/clubs');
+                clubsData = await res.json();
+                const select = document.getElementById('clubName');
+                select.innerHTML = '<option value="" disabled selected>Select a club</option>';
+                clubsData.forEach(club => {
+                    const opt = document.createElement('option');
+                    opt.value = club.name;
+                    opt.textContent = club.name;
+                    select.appendChild(opt);
+                });
+                // Pre-select club from URL query param
+                const params = new URLSearchParams(window.location.search);
+                const preselected = params.get('club');
+                if (preselected) {
+                    select.value = preselected;
+                    checkGradeRequirement(preselected);
+                }
+            } catch (err) {
+                console.error('Failed to load clubs:', err);
+            }
+        })();
+
+        // Check grade requirement when club is selected
+        document.getElementById('clubName').addEventListener('change', function() {
+            checkGradeRequirement(this.value);
+        });
+
+        function checkGradeRequirement(clubName) {
+            const errorDiv = document.getElementById('errorMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            const club = clubsData.find(c => c.name === clubName);
+
+            if (club && club.min_grade && gradeOrder[user.grade] < gradeOrder[club.min_grade]) {
+                errorDiv.textContent = `This club requires ${club.min_grade} or higher. Your grade (${user.grade}) does not meet the requirement.`;
+                errorDiv.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+            } else {
+                errorDiv.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            }
+        }
+
+
+        document.getElementById('applicationForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.add('hidden');
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            const payload = {
+                user_id: user.id,
+                full_name: document.getElementById('fullName').value,
+                student_id: document.getElementById('studentId').value,
+                email: document.getElementById('email').value,
+                grade: document.getElementById('grade').value,
+                club_name: document.getElementById('clubName').value,
+                reason: document.getElementById('reason').value
+            };
+
+            try {
+                const res = await fetch('/api/applications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    errorDiv.textContent = data.error || 'Something went wrong.';
+                    errorDiv.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Application';
+                    return;
+                }
+
+                this.style.display = 'none';
+                document.getElementById('successMessage').classList.remove('hidden');
+            } catch (err) {
+                errorDiv.textContent = 'Network error. Please try again.';
+                errorDiv.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Application';
+            }
+        });
+    </script>
+
+</body>
+
+</html>
